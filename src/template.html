@@ -21,19 +21,52 @@
 <aside class="disclaimer" aria-label="Disclaimer">
 <p><strong>Data dated {{DATA_DATE}}.</strong> Ownership, leases and zoning may have changed since then. This is an independent, unofficial reference, not a government publication, a legal record or an offer to sell or lease property. Check the Property Appraiser’s record before relying on any detail.</p>
 </aside>
-<section aria-labelledby="key-heading">
+<section class="without-script" aria-labelledby="key-heading">
+<p class="no-filters">To search and filter, open this page in a web browser such as Chrome, Edge or Safari. Email previews may show the tiles only.</p>
 <h2 id="key-heading">Color key</h2>
 <ul class="key">
 {{KEY}}
 </ul>
 </section>
-<section aria-labelledby="parcels">
+<div class="results-bar">
+<p id="count" role="status">Showing {{COUNT}} of {{COUNT}} parcels, {{TOTAL_ACRES}} acres</p>
+<div class="bar-actions needs-script" hidden>
+<button type="button" id="clear" class="button">Clear all</button>
+<a href="#filters">Go to filters</a>
+</div>
+</div>
+<div class="layout">
+<form id="filters" class="filters needs-script" aria-label="Search and filter parcels" autocomplete="off" hidden>
+<label class="search-label" for="search">Search</label>
+<input type="search" id="search" name="search" aria-describedby="search-hint">
+<p id="search-hint" class="hint">Street, parcel number, description or lessee</p>
+<details id="options">
+<summary>Filters</summary>
+{{FILTERS}}
+<button type="button" id="show-results" class="button button-main">Show parcels</button>
+</details>
+</form>
+<section class="results" aria-labelledby="parcels">
+<div class="results-head">
 <h2 id="parcels" tabindex="-1">Parcels</h2>
-<p class="summary">Showing <strong>{{COUNT}}</strong> parcels, <strong>{{TOTAL_ACRES}}</strong> acres in total. Largest first.</p>
-<ul class="tiles">
+<label class="sort needs-script" hidden>Sort by
+<select id="sort" autocomplete="off">
+<option value="largest" selected>Largest first</option>
+<option value="smallest">Smallest first</option>
+<option value="street">Street name, A to Z</option>
+</select>
+</label>
+</div>
+<div id="chips" class="chips" role="group" aria-label="Active filters"></div>
+<div id="empty" class="empty" hidden>
+<p>No parcels match these choices. Try removing a filter or shortening your search.</p>
+<button type="button" id="empty-clear" class="button">Clear all</button>
+</div>
+<ul id="tiles" class="tiles">
 {{TILES}}
 </ul>
 </section>
+</div>
 </main>
 <footer class="page-footer">
 <div class="wrap">
@@ -41,5 +74,9 @@
 <p>Descriptions combine the property’s description with the first line of its legal description, so some stop mid-phrase. “Near” means the parcel has no street address of its own.</p>
 </div>
 </footer>
+<script type="application/json" id="parcel-data">{{DATA}}</script>
+<script type="module">
+{{SCRIPT}}
+</script>
 </body>
 </html>

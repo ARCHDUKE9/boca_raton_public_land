@@ -6,13 +6,15 @@
   --link: #0b4f8a;
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding-top: 5rem; }
 body {
   margin: 0;
   background: var(--page);
   color: var(--ink);
   font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
-.wrap { max-width: 82rem; margin: 0 auto; padding: 0 1rem; }
+.wrap { max-width: 90rem; margin: 0 auto; padding: 0 1rem; }
 h1, h2, h3, p, ul, dl, dd { margin: 0; }
 ul { padding: 0; list-style: none; }
 a { color: var(--link); }
@@ -29,7 +31,7 @@ a { color: var(--link); }
 h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; letter-spacing: -.02em; }
 .intro { max-width: 46rem; margin-top: .75rem; font-size: 1.0625rem; }
 
-.disclaimer { margin: 1.25rem 0 2rem; padding: 1rem; background: #fff8dc; border: 1px solid #d9bd55; border-radius: 6px; }
+.disclaimer { margin: 1.25rem 0; padding: 1rem; background: #fff8dc; border: 1px solid #d9bd55; border-radius: 6px; }
 .disclaimer p { max-width: 60rem; }
 
 h2 { font-size: 1.25rem; line-height: 1.3; }
@@ -37,7 +39,54 @@ h2 { font-size: 1.25rem; line-height: 1.3; }
 .key li { display: flex; align-items: center; gap: .5rem; }
 .key-count { color: var(--muted); }
 .swatch { width: 1rem; height: 1rem; border-radius: 3px; background: var(--cat); }
-.summary { margin: .25rem 0 1rem; }
+.no-filters { margin-bottom: 1.25rem; }
+
+.results-bar {
+  position: sticky; top: 0; z-index: 1; margin: 0 -1rem; padding: .5rem 1rem;
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem;
+  background: var(--page); border-bottom: 1px solid var(--line);
+}
+#count { font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar-actions { display: flex; align-items: center; gap: 1rem; min-height: 2.5rem; }
+
+.button, .chip {
+  min-height: 2.5rem; padding: .25rem .875rem; font: inherit; color: var(--link);
+  background: #fff; border: 1px solid #7a8694; border-radius: 6px; cursor: pointer;
+}
+.button:hover, .chip:hover { background: #e8f0f7; }
+.button-main { width: 100%; min-height: 2.75rem; color: #fff; background: var(--link); border-color: var(--link); font-weight: 600; }
+.button-main:hover { background: #083c69; }
+
+.layout { display: grid; gap: 1.25rem; padding-top: 1.25rem; }
+.filters { min-width: 0; }
+.search-label { font-weight: 600; }
+#search, #sort { min-height: 2.75rem; padding: .375rem .625rem; font: inherit; color: inherit; background: #fff; border: 1px solid #7a8694; border-radius: 6px; }
+#search { display: block; width: 100%; margin-top: .25rem; }
+.hint { margin: .25rem 0 1rem; color: var(--muted); font-size: .9375rem; }
+summary { padding: .5rem 0; font-weight: 600; cursor: pointer; }
+fieldset { min-width: 0; margin: 0; padding: .75rem 0; border: 0; border-top: 1px solid var(--line); }
+legend { float: left; width: 100%; padding: 0 0 .25rem; font-weight: 600; }
+.option { clear: both; display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; cursor: pointer; }
+.option input { flex: none; width: 1.125rem; height: 1.125rem; margin: 0; accent-color: var(--link); }
+.option .swatch { flex: none; }
+
+.results { min-width: 0; }
+.results-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+.sort { display: flex; align-items: center; gap: .5rem; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chips:not(:empty) { margin-bottom: 1rem; }
+.chip { max-width: 100%; overflow-wrap: anywhere; text-align: left; }
+.chip::after { content: "×"; margin-left: .5rem; font-weight: 700; }
+.empty { padding: 1.5rem 1rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+.empty .button { margin-top: .75rem; }
+
+@media (max-width: 63.99rem) {
+  summary { min-height: 2.75rem; padding: .5rem .875rem; color: var(--link); background: #fff; border: 1px solid #7a8694; border-radius: 6px; }
+}
+@media (min-width: 64rem) {
+  .layout { grid-template-columns: 17rem minmax(0, 1fr); gap: 2rem; }
+  #show-results { display: none; }
+}
 
 /* Category colors: background, then text that meets 4.5:1 on it. */
 .cat-general { --cat: #46566a; --on-cat: #fff; }

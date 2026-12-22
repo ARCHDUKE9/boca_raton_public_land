@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CATEGORIES, cleanLessee, loadParcels, parseCsv, titleCase, zoningGroup } from '../scripts/data.mjs';
+import { CATEGORIES, cleanLessee, loadParcels, parseCsv, sizeBand, titleCase, zoningGroup } from '../scripts/data.mjs';
 
 const csv = readFileSync(new URL('../data/parcels.csv', import.meta.url), 'utf8');
 const parcels = loadParcels(csv);
@@ -21,7 +21,12 @@ test('category, owner, location and zoning counts match the plan', () => {
   assert.deepEqual(tally('zoningGroup'), {
     residential: 84, public: 84, downtown: 26, business: 8, industrial: 7, agricultural: 1,
   });
+  assert.deepEqual(tally('size'), { xs: 63, s: 35, m: 57, l: 49, xl: 6 });
   assert.equal(CATEGORIES.length, 9);
+});
+
+test('size bands include their lower bound', () => {
+  assert.deepEqual([0.2499, 0.25, 0.9999, 1, 5, 24.99, 25].map(sizeBand), ['xs', 's', 's', 'm', 'l', 'l', 'xl']);
 });
 
 test('every parcel with lessee information is leased, plus two unnamed leaseholds', () => {

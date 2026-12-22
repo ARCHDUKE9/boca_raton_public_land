@@ -1,6 +1,6 @@
 # Boca Raton Public Land: build plan
 
-**Status: approved with changes on December 22, 2026. Slices 1 and 2 are built; slice 2 is awaiting review.**
+**Status: approved with changes on December 22, 2026. Slices 1 to 4 are built; slice 4 is awaiting review.**
 
 ## 1. What you will get
 
@@ -84,14 +84,14 @@ Sale date, Legal 2 and Legal 3 do not appear anywhere on the page.
 
 Choices within one filter widen the results (Park *or* Utility); different filters narrow them (Park *and* 5 to 25 acres).
 
-**Sort:** largest (default), smallest, address.
+**Sort:** largest (default), smallest, street name.
 **Always visible:** "Showing 22 of 210 parcels · total acres", plus Clear all.
 
 ## 4. How it is built
 
 ```
 data/parcels.csv      your CSV, unedited; the only source of data
-src/                  template.html, styles.css; logic.js, app.js from slice 3 on
+src/                  template.html, styles.css, logic.js, app.js
 scripts/              data.mjs checks and cleans the CSV; build.mjs makes the page
 docs/index.html       finished file: what Pages serves and you email
 tests/                automated tests

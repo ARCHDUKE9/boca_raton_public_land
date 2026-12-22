@@ -15,12 +15,31 @@ export const CATEGORIES = [
   { id: 'cemetery', label: 'Cemetery', descriptions: ['PLOTS', 'PLOTS; LAWN CRYPTS; MAUSOLEUMS; NICHES'] },
 ];
 
-const OWNERS = {
+// Each band includes its lower bound and excludes its upper bound.
+export const SIZES = [
+  { id: 'xs', label: 'Under ¼ acre', below: 0.25 },
+  { id: 's', label: '¼ to 1 acre', below: 1 },
+  { id: 'm', label: '1 to 5 acres', below: 5 },
+  { id: 'l', label: '5 to 25 acres', below: 25 },
+  { id: 'xl', label: '25 acres or more', below: Infinity },
+];
+export const sizeBand = (acres) => SIZES.find((s) => acres < s.below)?.id;
+
+export const ZONING_GROUPS = [
+  { id: 'residential', label: 'Residential' },
+  { id: 'public', label: 'Public, recreation & institutional' },
+  { id: 'downtown', label: 'Downtown' },
+  { id: 'business', label: 'Business' },
+  { id: 'industrial', label: 'Industrial' },
+  { id: 'agricultural', label: 'Agricultural' },
+];
+
+export const OWNERS = {
   'CITY OF BOCA RATON': { id: 'city', label: 'City of Boca Raton' },
   'BOCA RATON CRA': { id: 'cra', label: 'Boca Raton CRA' },
 };
 
-const LOCATIONS = {
+export const LOCATIONS = {
   'BOCA RATON': { id: 'city', label: 'City of Boca Raton' },
   'COUNTY OF PALM BEACH': { id: 'county', label: 'Unincorporated Palm Beach County' },
 };
@@ -113,6 +132,7 @@ function normalize(raw, line, problems) {
     id,
     url,
     acres,
+    size: sizeBand(acres),
     address: titleCase(raw.address),
     category: category?.id,
     description: `${kind} – ${raw.legal1}`,

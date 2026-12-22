@@ -1,7 +1,7 @@
 // Builds docs/index.html: one self-contained page with every tile already in it.
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { CATEGORIES, DATA_DATE, loadParcels } from './data.mjs';
+import { CATEGORIES, DATA_DATE, LOCATIONS, OWNERS, SIZES, ZONING_GROUPS, loadParcels } from './data.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -52,8 +52,52 @@ function renderKey(parcels) {
   }).join('\n');
 }
 
-export function renderPage(csvText, template, styles) {
+/** What the filters need to know about a parcel, and nothing more. */
+export function toRecord(p) {
+  return {
+    id: p.id,
+    acres: p.acres,
+    address: p.address,
+    category: p.category,
+    size: p.size,
+    zoning: p.zoningGroup,
+    leased: p.leased ? 'yes' : 'no',
+    owner: p.owner,
+    location: p.location,
+    text: [p.address, p.description, p.lessee !== 'Lessee not listed' && p.lessee].filter(Boolean).join(' '),
+  };
+}
+
+const FILTERS = [
+  { name: 'category', legend: 'Category', options: CATEGORIES },
+  { name: 'leased', legend: 'Leased property', options: [{ id: 'yes', label: 'Leased property' }, { id: 'no', label: 'Not leased' }] },
+  { name: 'size', legend: 'Size', options: SIZES },
+  { name: 'zoning', legend: 'Zoning', options: ZONING_GROUPS },
+  { name: 'owner', legend: 'Owner', options: Object.values(OWNERS) },
+  { name: 'location', legend: 'Location', options: Object.values(LOCATIONS) },
+];
+
+function renderFilters(records) {
+  return FILTERS.map(({ name, legend, options }) => `<fieldset>
+<legend>${legend}</legend>
+${options.map(({ id, label }) => {
+    const swatch = name === 'category' ? `<span class="swatch cat-${id}" aria-hidden="true"></span>` : '';
+    // "City of Boca Raton" is both an owner and a location, so its chip says which.
+    const chip = name === 'owner' || name === 'location' ? `${legend}: ${label}` : label;
+    const count = records.filter((r) => r[name] === id).length;
+    return `<label class="option"><input type="checkbox" name="${name}" value="${id}" data-label="${escapeHtml(chip)}">${swatch}<span>${escapeHtml(label)} <span class="key-count">${count}</span></span></label>`;
+  }).join('\n')}
+</fieldset>`).join('\n');
+}
+
+/** Joins the two source files into one inline module. */
+function bundle(logic, app) {
+  return `${logic.replace(/^export /gm, '')}\n${app.replace(/^import .*\n/m, '')}`.trim();
+}
+
+export function renderPage(csvText, { template, styles, logic, app }) {
   const parcels = loadParcels(csvText);
+  const records = parcels.map(toRecord);
   const total = parcels.reduce((sum, p) => sum + p.acres, 0);
   const slots = {
     STYLES: styles.trim(),
@@ -61,6 +105,9 @@ export function renderPage(csvText, template, styles) {
     COUNT: parcels.length.toLocaleString('en-US'),
     TOTAL_ACRES: total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     KEY: renderKey(parcels),
+    FILTERS: renderFilters(records),
+    DATA: JSON.stringify(records).replaceAll('<', '\\u003c'),
+    SCRIPT: bundle(logic, app),
     TILES: parcels.map(renderTile).join('\n'),
   };
   return template.replace(/\{\{(\w+)\}\}/g, (_, name) => {
@@ -70,7 +117,12 @@ export function renderPage(csvText, template, styles) {
 }
 
 export const buildFromDisk = () =>
-  renderPage(read('data/parcels.csv'), read('src/template.html'), read('src/styles.css'));
+  renderPage(read('data/parcels.csv'), {
+    template: read('src/template.html'),
+    styles: read('src/styles.css'),
+    logic: read('src/logic.js'),
+    app: read('src/app.js'),
+  });
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   try {

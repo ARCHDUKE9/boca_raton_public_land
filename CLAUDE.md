@@ -20,12 +20,12 @@ A static, single-file web page for browsing 210 parcels owned by the City of Boc
 |---|---|
 | `data/parcels.csv` | Source of truth. Replace it whole; never hand-edit |
 | `scripts/data.mjs` | Parses, validates and normalizes the CSV. All data rules live here |
-| `src/logic.js` | Slice 3: pure filter, search and sort functions. No DOM |
-| `src/app.js` | Slice 4: control events; shows, hides and reorders tiles. No business rules |
+| `src/logic.js` | Pure filter, search and sort functions. No DOM |
+| `src/app.js` | Control events; shows, hides and reorders tiles. No business rules |
 | `src/template.html`, `src/styles.css` | Markup and styling |
 | `scripts/build.mjs` | Renders every tile to static HTML and inlines everything |
 | `docs/index.html` | **Generated. Never edit by hand.** Commit it; Pages serves it |
-| `tests/` | `node:test` for data and page; `crosscheck.py` independently compares tiles with the CSV |
+| `tests/` | `node:test` for data, logic and page; `crosscheck.py` and `expected.py` independently compare tiles and filter results with the CSV |
 
 ## Commands
 
@@ -69,7 +69,8 @@ Expected totals for the current CSV: 210 parcels, 1,137.91 acres, 200 City and 1
 ## Behavior
 
 - Within a filter group, choices are OR. Between groups, AND. Search is AND with everything.
-- Search ignores case, and parcel numbers match with or without dashes.
+- Search ignores case and punctuation. Every typed word must start a word in the address, displayed description or lessee. Full street words match abbreviations (Road/Rd). Also, parcel numbers match with or without dashes (six or more digits, or any part with a dash).
+- Filters stay hidden unless scripts run; without them the page shows a plain color key and a note.
 - The count and total acres always match the visible tiles.
 
 ## Code and design
