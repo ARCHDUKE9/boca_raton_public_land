@@ -1,0 +1,3540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Land in Boca Raton: Parcel Browser</title>
+<meta name="description" content="Browse 210 parcels owned by the City of Boca Raton or the Boca Raton CRA. Independent and unofficial. Data dated July 24, 2026.">
+<style>
+:root {
+  --ink: #1c2530;
+  --muted: #55606d;
+  --line: #d5dae0;
+  --page: #f3f5f7;
+  --link: #0b4f8a;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font: 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.wrap { max-width: 82rem; margin: 0 auto; padding: 0 1rem; }
+h1, h2, h3, p, ul, dl, dd { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: var(--link); }
+:focus-visible { outline: 3px solid #0b4f8a; outline-offset: 2px; }
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.skip-link { position: absolute; left: -999rem; padding: .5rem 1rem; background: #fff; z-index: 1; }
+.skip-link:focus { left: .5rem; top: .5rem; }
+
+.page-header { background: #fff; border-bottom: 1px solid var(--line); padding: 2rem 0 1.5rem; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.15; letter-spacing: -.02em; }
+.intro { max-width: 46rem; margin-top: .75rem; font-size: 1.0625rem; }
+
+.disclaimer { margin: 1.25rem 0 2rem; padding: 1rem; background: #fff8dc; border: 1px solid #d9bd55; border-radius: 6px; }
+.disclaimer p { max-width: 60rem; }
+
+h2 { font-size: 1.25rem; line-height: 1.3; }
+.key { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: .75rem 0 2rem; }
+.key li { display: flex; align-items: center; gap: .5rem; }
+.key-count { color: var(--muted); }
+.swatch { width: 1rem; height: 1rem; border-radius: 3px; background: var(--cat); }
+.summary { margin: .25rem 0 1rem; }
+
+/* Category colors: background, then text that meets 4.5:1 on it. */
+.cat-general { --cat: #46566a; --on-cat: #fff; }
+.cat-parks { --cat: #2a7a35; --on-cat: #fff; }
+.cat-row { --cat: #f2b830; --on-cat: #1c2530; }
+.cat-leased { --cat: #6b3fb5; --on-cat: #fff; }
+.cat-commercial { --cat: #b8242f; --on-cat: #fff; }
+.cat-utility { --cat: #93491a; --on-cat: #fff; }
+.cat-water { --cat: #1f5fc0; --on-cat: #fff; }
+.cat-golf { --cat: #00747c; --on-cat: #fff; }
+.cat-cemetery { --cat: #bcc1c6; --on-cat: #1c2530; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.tile {
+  display: flex; flex-direction: column; min-width: 0; overflow: hidden;
+  background: #fff; border: 1px solid var(--line); border-radius: 8px;
+}
+.tile-category { padding: .4rem 1rem; background: var(--cat); color: var(--on-cat); font-weight: 600; }
+.tile-body { display: flex; flex-direction: column; flex: 1; padding: .875rem 1rem 1rem; }
+.tile h3 { font-size: 1.1875rem; line-height: 1.3; }
+.tile-acres { font-size: 1.0625rem; }
+.badges { display: flex; flex-wrap: wrap; gap: .375rem; margin-top: .5rem; }
+.badge { padding: .1rem .5rem; border: 1px solid; border-radius: 4px; font-size: .875rem; font-weight: 600; }
+.badge-leased { color: #54309a; background: #f1ebfb; }
+.badge-cra { color: #1c4a63; background: #e6f1f6; }
+
+.tile dl { margin: .75rem 0 1rem; font-size: .9375rem; line-height: 1.4; }
+.tile dl div { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .5rem; padding: .25rem 0; }
+.tile dt { color: var(--muted); }
+.tile dd { overflow-wrap: anywhere; }
+.tile-link { margin-top: auto; padding: .375rem 0; font-weight: 600; }
+
+.page-footer { margin-top: 2.5rem; padding: 1.5rem 0; background: #fff; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
+.page-footer p { max-width: 60rem; }
+.page-footer p + p { margin-top: .5rem; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#parcels">Skip to parcels</a>
+<header class="page-header">
+<div class="wrap">
+<h1>Public Land in Boca Raton</h1>
+<p class="intro">Browse 210 parcels owned by the City of Boca Raton or by the Boca Raton CRA (Community Redevelopment Agency). Each tile links to the parcel’s record at the Palm Beach County Property Appraiser.</p>
+</div>
+</header>
+<main class="wrap">
+<aside class="disclaimer" aria-label="Disclaimer">
+<p><strong>Data dated July 24, 2026.</strong> Ownership, leases and zoning may have changed since then. This is an independent, unofficial reference, not a government publication, a legal record or an offer to sell or lease property. Check the Property Appraiser’s record before relying on any detail.</p>
+</aside>
+<section aria-labelledby="key-heading">
+<h2 id="key-heading">Color key</h2>
+<ul class="key">
+<li class="cat-general"><span class="swatch" aria-hidden="true"></span>General city-owned <span class="key-count">92</span></li>
+<li class="cat-parks"><span class="swatch" aria-hidden="true"></span>Parks &amp; preservation <span class="key-count">45</span></li>
+<li class="cat-row"><span class="swatch" aria-hidden="true"></span>Right-of-way <span class="key-count">27</span></li>
+<li class="cat-leased"><span class="swatch" aria-hidden="true"></span>Leased &amp; care facilities <span class="key-count">17</span></li>
+<li class="cat-commercial"><span class="swatch" aria-hidden="true"></span>Commercial &amp; industrial <span class="key-count">9</span></li>
+<li class="cat-utility"><span class="swatch" aria-hidden="true"></span>Utility <span class="key-count">7</span></li>
+<li class="cat-water"><span class="swatch" aria-hidden="true"></span>Water / submerged <span class="key-count">6</span></li>
+<li class="cat-golf"><span class="swatch" aria-hidden="true"></span>Golf course <span class="key-count">4</span></li>
+<li class="cat-cemetery"><span class="swatch" aria-hidden="true"></span>Cemetery <span class="key-count">3</span></li>
+</ul>
+</section>
+<section aria-labelledby="parcels">
+<h2 id="parcels" tabindex="-1">Parcels</h2>
+<p class="summary">Showing <strong>210</strong> parcels, <strong>1,137.91</strong> acres in total. Largest first.</p>
+<ul class="tiles">
+<li class="tile cat-parks" data-id="06-42-47-12-13-003-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1000 NW Spanish River Blvd</h3>
+<p class="tile-acres">181.05 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – COUNTESS DE HOERNLE PARK</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-12-13-003-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424712130030010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-12-13-003-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-golf" data-id="00-42-46-36-17-024-0010">
+<p class="tile-category">Golf course</p>
+<div class="tile-body">
+<h3>Near Clint Moore Rd</h3>
+<p class="tile-acres">63.67 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Golf course – BOCA GOLF &amp; TENNIS CLUB SEC 2</dd></div>
+<div><dt>Zoning</dt><dd>RS - SINGLE FAMILY RESIDENTIAL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-46-36-17-024-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424636170240010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-46-36-17-024-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-golf" data-id="00-42-46-36-12-024-0020">
+<p class="tile-category">Golf course</p>
+<div class="tile-body">
+<h3>17801 S Congress Ave</h3>
+<p class="tile-acres">60.00 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Golf course – BOCA GOLF &amp; TENNIS CLUB SEC 1 IN PB48P79</dd></div>
+<div><dt>Zoning</dt><dd>RS - SINGLE FAMILY RESIDENTIAL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-46-36-12-024-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424636120240020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-46-36-12-024-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-13-00-000-5020">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1301 W Glades Rd</h3>
+<p class="tile-acres">48.62 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 13-47-42, TH PT OF S 1/2 LYG NOF GLADES RD &amp; E OF I-95 R/W</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-13-00-000-5020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424713000005020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-13-00-000-5020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-09-00-004-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>3001 N Ocean Blvd</h3>
+<p class="tile-acres">27.03 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 9-47-43 N 1125 FT OF S 2125 FT OF GOV</dd></div>
+<div><dt>Zoning</dt><dd>REC - MISC - REC</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-09-00-004-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434709000040010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-09-00-004-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-23-00-000-5010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Boca Raton Rd</h3>
+<p class="tile-acres">26.96 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 23-47-42, TH PT OF S 1/4 OF SE 1/4 LYG E OF MILITARY TRAIL</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-23-00-000-5010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424723000005010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-23-00-000-5010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-06-02-000-0133">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near Clint Moore Rd</h3>
+<p class="tile-acres">24.82 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUB OF SEC PB6P64 TH PT OF TRS 13 THRU 15 &amp; 35</dd></div>
+<div><dt>Zoning</dt><dd>LIRP - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-02-000-0133</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706020000133" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-02-000-0133 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-25-00-000-3040">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Camino Real</h3>
+<p class="tile-acres">24.08 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 25-47-42, TH PT OF S 2187.93 FT OF N 2227.93 FT OF W 1/2</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-25-00-000-3040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424725000003040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-25-00-000-3040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-water" data-id="06-43-47-19-00-000-1030">
+<p class="tile-category">Water / submerged</p>
+<div class="tile-body">
+<h3>Near W Glades Rd</h3>
+<p class="tile-acres">23.64 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Submerged – 19-47-43, E-4 CNL R/W</dd></div>
+<div><dt>Zoning</dt><dd>R-1-C - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-00-000-1030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719000001030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-00-000-1030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-09-00-004-0030">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>3940 N Ocean Blvd</h3>
+<p class="tile-acres">23.26 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 9-47-43 S 1000 FT OF GOV LOT 4 (LESS</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-09-00-004-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434709000040030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-09-00-004-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-16-00-000-3000">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>N Ocean Blvd</h3>
+<p class="tile-acres">21.75 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 16-47-43, N 850 FT E OF FIND CNL &amp; TR OF SOVEREIGNTY LAND</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-16-00-000-3000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434716000003000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-16-00-000-3000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-cemetery" data-id="06-43-47-30-57-000-0000">
+<p class="tile-category">Cemetery</p>
+<div class="tile-body">
+<h3>451 SW 4th Ave</h3>
+<p class="tile-acres">21.57 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Plots; lawn crypts; mausoleums; niches – BOCA RATON CEMETERY ALL OF PLAT &amp; ALL OF BOCA</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>7600 - MORT/CEMETERY</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-57-000-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730570000000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-57-000-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-04-000-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near SW 18th St</h3>
+<p class="tile-acres">21.43 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – ALAMANDA PARK</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-04-000-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736040000000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-04-000-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-water" data-id="06-43-47-18-00-000-1010">
+<p class="tile-category">Water / submerged</p>
+<div class="tile-body">
+<h3>Near NW 5th Ave</h3>
+<p class="tile-acres">16.74 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Submerged – 18-47-43, E-4 CNL R/W</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-18-00-000-1010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434718000001010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-18-00-000-1010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-17-00-000-5181">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>600 NE 24th St</h3>
+<p class="tile-acres">16.45 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 17-47-43, S 1/2 OF S 1/2 OF NE1/4 OF SE 1/4 &amp; GOV LT 1 BEING</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-17-00-000-5181</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434717000005181" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-17-00-000-5181 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-16-03-000-0031">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1801 N Ocean Blvd</h3>
+<p class="tile-acres">15.38 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – PL OF PT OF SEC 16 &amp; 21, 47-43PARCEL 3 /LESS N 300 FT/</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-16-03-000-0031</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434716030000031" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-16-03-000-0031 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-water" data-id="06-43-47-07-00-000-3070">
+<p class="tile-category">Water / submerged</p>
+<div class="tile-body">
+<h3>Near NW Spanish River Blvd</h3>
+<p class="tile-acres">14.86 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Submerged – 7-47-43, E-4 CNL R/W</dd></div>
+<div><dt>Zoning</dt><dd>R3-PUD - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>9500 - RIVER/LAKES</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-00-000-3070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707000003070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-00-000-3070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-16-03-000-0020">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Ocean Blvd</h3>
+<p class="tile-acres">14.64 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – PL OF PT OF SEC 16 &amp; 21, 47-43PARCEL 2</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-16-03-000-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434716030000020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-16-03-000-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-15-00-000-1030">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>2501 St Andrews Blvd</h3>
+<p class="tile-acres">13.96 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 15-47-42, W 400 FT OF E 460 FT OF S 350 FT &amp; W 771.15 FT</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-15-00-000-1030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424715000001030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-15-00-000-1030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-006-0000">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>21287 Boca Rio Rd</h3>
+<p class="tile-acres">13.10 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-006-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210060000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-006-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-water" data-id="06-42-47-25-21-012-0000">
+<p class="tile-category">Water / submerged</p>
+<div class="tile-body">
+<h3>Near SW 11th Ct</h3>
+<p class="tile-acres">13.01 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Submerged – BOCA RATON SQUARE UNIT 12</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>9500 - RIVER/LAKES</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-25-21-012-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424725210120000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-25-21-012-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-07-02-034-0260">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>2500 NW 1st Ave</h3>
+<p class="tile-acres">12.72 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 3</dd></div>
+<div><dt>Zoning</dt><dd>M-2 - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-034-0260</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020340260" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-034-0260 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-31-15-000-0000">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>499 SW 18th St</h3>
+<p class="tile-acres">12.54 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – HILLSBORO EL RIO PARK SITE I</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-15-000-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731150000000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-15-000-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-31-00-000-5010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>SW 18th St</h3>
+<p class="tile-acres">12.30 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 31-47-43, TH PT OF NW 1/4 OF NW 1/4 OF SE 1/4 &amp; TH PT OF E</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-00-000-5010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731000005010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-00-000-5010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-21-00-001-0030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Ocean Blvd</h3>
+<p class="tile-acres">12.12 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 21-47-43, S 1181.65 FT OF N 2571.61 FT OF GOV LT 1 LYG E</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-21-00-001-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434721000010030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-21-00-001-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-golf" data-id="00-42-46-36-12-013-0000">
+<p class="tile-category">Golf course</p>
+<div class="tile-body">
+<h3>17751 Boca Club Blvd</h3>
+<p class="tile-acres">12.08 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Golf course – BOCA GOLF &amp; TENNIS CLUB SEC 1 IN PB48P79</dd></div>
+<div><dt>Zoning</dt><dd>RS - SINGLE FAMILY RESIDENTIAL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-46-36-12-013-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424636120130000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-46-36-12-013-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-06-13-002-0000">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>701 Clint Moore Rd</h3>
+<p class="tile-acres">10.38 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Preservation – CONGRESS CORP CENTRE PAR 2</dd></div>
+<div><dt>Lessee</dt><dd>Palm Beach County</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-13-002-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706130020000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-13-002-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-13-00-000-5030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Glades Rd</h3>
+<p class="tile-acres">10.27 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 13-47-42, SLY 500.15 FT OF WLY 1161.7 FT OF ELY 2428.83 FT</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-13-00-000-5030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424713000005030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-13-00-000-5030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-24-00-000-3090">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1300 NW 8th St</h3>
+<p class="tile-acres">9.98 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 24-47-42, SLY 948.81 FT OF SE 1/4 OF NW 1/4 LYG E OF &amp; ADJ</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-3090</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000003090" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-3090 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-42-47-24-00-000-7040">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>1515 W Palmetto Park Rd</h3>
+<p class="tile-acres">9.96 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – 24-47-42, IRREG SHAPED PAR IN SW 1/4 LYG E OF I-95 R/W &amp; N</dd></div>
+<div><dt>Lessee</dt><dd>Mae Volen Senior Center</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-7040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000007040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-7040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-21-00-002-0040">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>400 N Ocean Blvd</h3>
+<p class="tile-acres">9.92 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 21-47-43, N 1188 FT OF S 1223 FT OF GOB LT 2 LYG E OF OCEAN</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-21-00-002-0040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434721000020040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-21-00-002-0040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-12-13-001-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1501 NW Spanish River Blvd</h3>
+<p class="tile-acres">9.24 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTESS DE HOERNLE PARK</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-12-13-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424712130010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-12-13-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-40-001-0070">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>201 Plaza Real</h3>
+<p class="tile-acres">9.06 acres</p>
+<ul class="badges"><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – MIZNER PARK</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-31-00-000-1040">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>190 SW 18th St</h3>
+<p class="tile-acres">9.01 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 31-47-43, NE 1/4 LYG S OF PB62P173 &amp; WLY OF FEC RY R/W</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-00-000-1040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731000001040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-00-000-1040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-06-15-001-0000">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>6500 Congress Ave</h3>
+<p class="tile-acres">9.00 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Industrial – ARVIDA PARK OF COMMERCE PL 16 PAR 1</dd></div>
+<div><dt>Zoning</dt><dd>LIRP - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-15-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706150010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-15-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-29-001-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>N Ocean Blvd</h3>
+<p class="tile-acres">8.85 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUN &amp; SURF CLUB COMMUNITY PARCEL B-1 K/A RED REEF</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-29-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720290010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-29-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-05-00-000-5160">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>300 New Castle St</h3>
+<p class="tile-acres">8.68 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 5-47-43, N 1/2 OF TH PT OF SW 1/4 OF SE 1/4 LYG BET E R/W LI</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-05-00-000-5160</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434705000005160" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-05-00-000-5160 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-20-00-000-1120">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Spanish Trl</h3>
+<p class="tile-acres">8.38 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 20-47-43, NE 1/4 OF NW 1/4 OF NE 1/4 (LESS W 510.95 FT), N</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-00-000-1120</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720000001120" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-00-000-1120 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-21-00-001-0080">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>400 Ocean Blvd</h3>
+<p class="tile-acres">8.28 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 21-47-43, S 8.70 FT OF GOV LT 1 LYG E OF &amp; ADJ TO N OCEAN</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-21-00-001-0080</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434721000010080" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-21-00-001-0080 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-12-13-005-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>800 Banyan Trl</h3>
+<p class="tile-acres">8.20 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTESS DE HOERNLE PARK</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-12-13-005-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424712130050000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-12-13-005-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-20-00-000-1091">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1500 NE 5th Ave</h3>
+<p class="tile-acres">8.09 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 20-47-43, E 470.95 FT OF W 510.95 FT OF NE 1/4 OF NW 1/4</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-00-000-1091</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720000001091" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-00-000-1091 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-00-000-1070">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 15th Ave</h3>
+<p class="tile-acres">8.07 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 24-47-42, N 100 FT OF SEC LYG E OF &amp; ADJ TO NW 15TH AVE</dd></div>
+<div><dt>Lessee</dt><dd>Municipal Complex</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>9500 - RIVER/LAKES</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-1070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000001070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-1070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-21-00-001-0020">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1400 N Ocean Blvd</h3>
+<p class="tile-acres">7.43 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 21-47-43, GOV LT 1 LYG E OF A-1-A (LS S 1181.65 FT)</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-21-00-001-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434721000010020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-21-00-001-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-12-13-004-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>751 Banyan Trl</h3>
+<p class="tile-acres">6.94 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTESS DE HOERNLE PARK</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-12-13-004-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424712130040000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-12-13-004-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-005-0280">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW Crawford Blvd</h3>
+<p class="tile-acres">6.93 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-005-0280</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310050280" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-005-0280 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-38-001-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>400 NW 2nd Ave</h3>
+<p class="tile-acres">6.86 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – LIBRARY COMMONS</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-38-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719380010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-38-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-17-00-000-5150">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Federal Hwy</h3>
+<p class="tile-acres">6.58 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 17-47-43, N 1/2 OF NE 1/4 OF SE 1/4 (LESS W 300 FT)</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-17-00-000-5150</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434717000005150" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-17-00-000-5150 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-14-00-000-5200">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Glades Rd</h3>
+<p class="tile-acres">6.38 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – 14-47-42, TH PT OF SE 1/4 LYG N OF SR 808 &amp; E OF E-3 CNL R/W</dd></div>
+<div><dt>Zoning</dt><dd>R-B-1 - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-14-00-000-5200</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424714000005200" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-14-00-000-5200 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-10-03-001-0000">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>NW 26th Ave</h3>
+<p class="tile-acres">5.94 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – BOCA TIERRA 1ST SEC</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-10-03-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424710030010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-10-03-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-06-09-001-0010">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>6551 Park of Commerce Blvd</h3>
+<p class="tile-acres">5.86 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Industrial – ARVIDA PARK OF COMMERCE PL 9</dd></div>
+<div><dt>Zoning</dt><dd>LIRP - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-09-001-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706090010010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-09-001-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-24-20-010-0000">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1101 NW 15th St</h3>
+<p class="tile-acres">5.66 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – PINELANDS EAST PARCEL J</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-20-010-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724200100000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-20-010-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-02-525-0040">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Addison Ave</h3>
+<p class="tile-acres">5.57 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HILLSBORO PK ADD N DEERFIELD LTS 4 TO 17 INC &amp; LT MARKED</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-02-525-0040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736025250040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-02-525-0040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-31-00-000-3010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>400 SW 18th St</h3>
+<p class="tile-acres">5.28 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 31-47-43, NW 1/4 LYG ELY OF &amp; ADJ TO LWDD CNL E-4 A/K/A</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-00-000-3010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731000003010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-00-000-3010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-24-20-011-0020">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Glades Rd</h3>
+<p class="tile-acres">5.28 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – PINELANDS EAST TR K (LESS W 330 FT)</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-20-011-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724200110020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-20-011-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-42-47-24-00-000-7070">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>1531 W Palmetto Park Rd</h3>
+<p class="tile-acres">5.14 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Retirement – 24-47-42, IRREG SHAPED PAR BEING NLY 500 FT OF SLY 801.06</dd></div>
+<div><dt>Lessee</dt><dd>Hospice by the Sea Inc</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>0630 - REHAB-DETOX</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-7070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000007070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-7070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-09-00-004-0020">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Ocean Blvd</h3>
+<p class="tile-acres">4.51 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 9-47-43, THAT PT OF GOV LOT 4 LYG S OF N R/W LINE OF SR 800</dd></div>
+<div><dt>Zoning</dt><dd>REC - MISC - REC</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-09-00-004-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434709000040020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-09-00-004-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-001-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>100 NW 2nd Ave</h3>
+<p class="tile-acres">4.39 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-001-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310010010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-001-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-00-000-5010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>150 Crawford Blvd</h3>
+<p class="tile-acres">4.26 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 19-47-43, N 1/2 OF SW 1/4 OF SE 1/4 OF SE 1/4</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-00-000-5010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719000005010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-00-000-5010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-28-03-042-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>600 E Palmetto Park Rd</h3>
+<p class="tile-acres">4.21 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SPANISH RIVER LAND CO PL A, NLY 404.12 FT OF BLK 42 LYG BET</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-28-03-042-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434728030420010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-28-03-042-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-17-00-000-5170">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>N Federal Hwy</h3>
+<p class="tile-acres">4.20 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 17-47-43, N 45 FT OF NE 1/4 OFSE 1/4 OF NW 1/4 OF SE 1/4</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-17-00-000-5170</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434717000005170" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-17-00-000-5170 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-12-13-006-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Military Trl</h3>
+<p class="tile-acres">4.05 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTESS DE HOERNLE PARK</dd></div>
+<div><dt>Zoning</dt><dd>LIRP - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-12-13-006-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424712130060010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-12-13-006-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-20-40-001-0020">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>401 NE Mizner Blvd</h3>
+<p class="tile-acres">3.94 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Commercial – MIZNER PARK TH PT OF PAR A K/A PAR III E</dd></div>
+<div><dt>Lessee</dt><dd>Crocker Mizner Park</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>1500 - SHOPPING CENTER REGIONAL</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-20-40-001-0010">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>400 N Federal Hwy</h3>
+<p class="tile-acres">3.94 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Commercial – MIZNER PARK TH PT OF PAR A &amp; B K/A PARS I</dd></div>
+<div><dt>Lessee</dt><dd>Crocker Mizner Park</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>1500 - SHOPPING CENTER REGIONAL</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-43-47-19-00-000-7160">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Palmetto Park Rd</h3>
+<p class="tile-acres">3.78 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – 19-47-43, N 215 FT OF S 300 FTOF E 778 FT OF W 1936.55 FT</dd></div>
+<div><dt>Lessee</dt><dd>St Paul Lutheran Church</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-00-000-7160</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719000007160" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-00-000-7160 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-15-001-0081">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>200 NE 14th St</h3>
+<p class="tile-acres">3.78 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – T M RICKARDS SUB</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-15-001-0081</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720150010081" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-15-001-0081 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-24-20-011-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Glades Rd</h3>
+<p class="tile-acres">3.72 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – PINELANDS EAST W 330 FT OF TR K</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-20-011-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724200110010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-20-011-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-12-005-0110">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Dixie Hwy</h3>
+<p class="tile-acres">3.66 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUB 32-46-43, N 159.44 FT OF S593.75 FT OF E 480 FT (LESS N</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-12-005-0110</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632120050110" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-12-005-0110 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-29-003-0020">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1221 N Ocean Blvd</h3>
+<p class="tile-acres">3.48 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUN &amp; SURF CLUB COMMUNITY E 300 FT OFPARCEL B-3 (LS S</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-29-003-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720290030020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-29-003-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-15-001-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>201 W Palmetto Park Rd</h3>
+<p class="tile-acres">3.45 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – J S REEDS ADD TO BOCA RATON LTS 1 TO 50 INC BLK 1</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-15-001-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719150010010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-15-001-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-14-03-003-0020">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>2333 W Glades Rd</h3>
+<p class="tile-acres">3.43 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – UNIVERSITY PARK COUNTRY CLUB ESTATES 1ST ADDITION</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-14-03-003-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424714030030020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-14-03-003-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-17-00-000-5160">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>NE 18th St</h3>
+<p class="tile-acres">3.06 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 17-47-43, E 200 FT OF S 1/2 OFSW 1/4 OF SE 1/4, MSA 689D</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-17-00-000-5160</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434717000005160" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-17-00-000-5160 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-19-14-013-0120">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>601 W Palmetto Park Rd</h3>
+<p class="tile-acres">3.05 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – FLORESTA ADD TO BOCA RATON S 300 FT OF PAR N LYG E OF EL</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-14-013-0120</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719140130120" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-14-013-0120 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-21-00-001-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>1400 Ocean Blvd</h3>
+<p class="tile-acres">2.94 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 21-47-43, S 150 FT OF N 771.65FT OF GOV LT 1</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-21-00-001-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434721000010010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-21-00-001-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-00-000-7030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>State Road 808</h3>
+<p class="tile-acres">2.85 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 24-47-42, NW 1/4 OF SW 1/4 W OF SAL R/W</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-7030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000007030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-7030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-cemetery" data-id="06-43-47-30-00-000-3010">
+<p class="tile-category">Cemetery</p>
+<div class="tile-body">
+<h3>451 SW 4th Ave</h3>
+<p class="tile-acres">2.84 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Plots; lawn crypts; mausoleums; niches – 30-47-43, S 3/4 OF SE 1/4 OF NW 1/4 LYG E OF E-4 CNL &amp; N OF</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-00-000-3010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730000003010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-00-000-3010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-28-01-000-1360">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>100 S Ocean Blvd</h3>
+<p class="tile-acres">2.73 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATONE POR LA MAR</dd></div>
+<div><dt>Zoning</dt><dd>R-5-A - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-28-01-000-1360</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434728010001360" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-28-01-000-1360 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-20-40-001-0030">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>346 Plaza Real</h3>
+<p class="tile-acres">2.64 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Commercial – MIZNER PARK TH PT OF PAR A K/A PAR III W</dd></div>
+<div><dt>Lessee</dt><dd>Crocker Mizner Park</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>1500 - SHOPPING CENTER REGIONAL</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-16-03-000-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Ocean Blvd</h3>
+<p class="tile-acres">2.61 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – PL OF PT OF SEC 16/21-47-43 PARCEL NO 1 LYG E &amp; W OF SR</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-16-03-000-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434716030000010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-16-03-000-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="00-42-47-17-15-001-0000">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near Essex Country Club Dr</h3>
+<p class="tile-acres">2.55 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON GOLF COURSE CITY PARCEL</dd></div>
+<div><dt>Zoning</dt><dd>PO - PUBLIC OWNERSHIP</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-17-15-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424717150010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-17-15-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-water" data-id="06-42-47-25-18-012-0000">
+<p class="tile-category">Water / submerged</p>
+<div class="tile-body">
+<h3>Near SW 2nd St</h3>
+<p class="tile-acres">2.38 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Submerged – PALMETTO PARK TERRACE UNIT 7</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-25-18-012-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424725180120000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-25-18-012-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-01-000-0090">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>551 E Palmetto Park Rd</h3>
+<p class="tile-acres">2.28 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HARRIS ADD TO BOCA RATON</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-01-000-0090</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720010000090" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-01-000-0090 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-31-10-001-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>SW 6th Ct</h3>
+<p class="tile-acres">2.17 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – CAMINO LAKES UNIT 2 TRACT A -</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-10-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731100010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-10-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-24-00-000-3050">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Meadows Rd</h3>
+<p class="tile-acres">2.08 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 24-47-42, SLY 165.04 FT OF ELY 552.18 FT OF NW 1/4 IN OR</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-3050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000003050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-3050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-08-040-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>10 W Hidden Valley Blvd</h3>
+<p class="tile-acres">2.02 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY /SEC 1/ TRACT J</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-08-040-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632080400010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-08-040-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-002-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>200 NW 2nd Ave</h3>
+<p class="tile-acres">1.94 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-002-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310020010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-002-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-02-12-001-0000">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near NW 23rd Way</h3>
+<p class="tile-acres">1.86 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – COLONY POINT TR A</dd></div>
+<div><dt>Lessee</dt><dd>Municipal Complex</dd></div>
+<div><dt>Zoning</dt><dd>R-E-1 - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>0900 - RESIDENTIAL COMMON AREA/ELEMENT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-02-12-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424702120010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-02-12-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-08-041-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Dixie Hwy</h3>
+<p class="tile-acres">1.84 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY /SEC 1/ TRACT K</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-08-041-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632080410010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-08-041-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-40-001-0100">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>590 Plaza Real</h3>
+<p class="tile-acres">1.83 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – MIZNER PARK</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0100</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010100" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0100 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-12-003-0040">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Federal Hwy</h3>
+<p class="tile-acres">1.81 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUB 32-46-43, S 200 FT OF N 500 FT OF LOT 3 W OF FEC RY</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-12-003-0040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632120030040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-12-003-0040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-43-47-20-40-001-0060">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>590 Plaza Real</h3>
+<p class="tile-acres">1.80 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – MIZNER PARK</dd></div>
+<div><dt>Lessee</dt><dd>Lessee not listed</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0060</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010060" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0060 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-00-000-5050">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>903 W Palmetto Park Rd</h3>
+<p class="tile-acres">1.79 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 24-47-42, NLY 207.46 FT OF SLY 300.06 FT OF WLY 413.79 FT</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-5050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000005050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-5050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-31-02-000-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Dixie Hwy</h3>
+<p class="tile-acres">1.65 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – HORNES J R SUB</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-02-000-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731020000010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-02-000-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-02-542-0030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Ponce De Leon</h3>
+<p class="tile-acres">1.61 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HILLSBORO PK ADD N DEERFIELD LOTS 3 TO 13 INC, LOTS 15 TO</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-02-542-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736025420030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-02-542-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-43-47-20-40-001-0080">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>201 Plaza Real</h3>
+<p class="tile-acres">1.58 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – MIZNER PARK</dd></div>
+<div><dt>Lessee</dt><dd>Mizner Park Cult Arts Assn Inc</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0080</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010080" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0080 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-golf" data-id="00-42-46-36-12-014-0000">
+<p class="tile-category">Golf course</p>
+<div class="tile-body">
+<h3>17975 Boca Club Blvd</h3>
+<p class="tile-acres">1.55 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Golf course – BOCA GOLF &amp; TENNIS CLUB SEC 1 IN PB48P79</dd></div>
+<div><dt>Zoning</dt><dd>RS - SINGLE FAMILY RESIDENTIAL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-46-36-12-014-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424636120140000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-46-36-12-014-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-30-07-001-0190">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>SW 2nd Ave</h3>
+<p class="tile-acres">1.49 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – BOCA RATON MANORS</dd></div>
+<div><dt>Zoning</dt><dd>R-3 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-07-001-0190</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730070010190" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-07-001-0190 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-00-000-7020">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>State Road 808</h3>
+<p class="tile-acres">1.47 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 24-47-42, TH PT OF SW 1/4 OF SW 1/4 W OF SAL RY /LESS S</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-7020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000007020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-7020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-36-01-085-0010">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Isabel Oeste Rd</h3>
+<p class="tile-acres">1.46 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Park – PALM BEACH FARMS CO PL 10 OF NORTH DEERFIELD</dd></div>
+<div><dt>Lessee</dt><dd>Madison Communications of GA</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-01-085-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736010850010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-01-085-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-46-32-21-001-0000">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>NW 4th Ave</h3>
+<p class="tile-acres">1.42 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – HIDDEN LAKE TRACT A</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-21-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632210010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-21-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-20-15-001-0104">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>1151 N Federal Hwy</h3>
+<p class="tile-acres">1.39 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Commercial – T M RICKARDS SUB</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-15-001-0104</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720150010104" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-15-001-0104 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-29-003-0030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1221 N Ocean Blvd</h3>
+<p class="tile-acres">1.38 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUN &amp; SURF CLUB COMMUNITY S 200 FT OF E 300 FT OF PARCEL</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>3800 - GOLF COURSE</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-29-003-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720290030030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-29-003-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-14-001-0190">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Santa Fe Trl</h3>
+<p class="tile-acres">1.36 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY SEC 2, REPLAT OF A PORTION</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-14-001-0190</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632140010190" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-14-001-0190 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-43-47-20-40-001-0090">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>501 Plaza Real</h3>
+<p class="tile-acres">1.36 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – MIZNER PARK</dd></div>
+<div><dt>Lessee</dt><dd>Lessee not listed</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0090</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010090" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0090 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-12-006-0100">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Dixie Hwy</h3>
+<p class="tile-acres">1.29 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUB 32-46-43, S 400 FT OF E 141.52 FT OF LT 6 W OF FEC RY</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-12-006-0100</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632120060100" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-12-006-0100 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-water" data-id="06-42-47-23-00-000-5030">
+<p class="tile-category">Water / submerged</p>
+<div class="tile-body">
+<h3>Glades Rd</h3>
+<p class="tile-acres">1.28 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Submerged – 23-47-42, W 60 FT OF NLY 998.13 FT OF SE 1/4 (LESS</dd></div>
+<div><dt>Zoning</dt><dd>RS - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-23-00-000-5030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424723000005030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-23-00-000-5030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-09-00-001-0220">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Spanish River</h3>
+<p class="tile-acres">1.21 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 9-47-43, SLY 135 FT OF GOV LT 1 &amp; NLY 265 FT OF GOV LT 4 LYG</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-09-00-001-0220</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434709000010220" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-09-00-001-0220 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-14-00-000-5100">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Military Trl</h3>
+<p class="tile-acres">1.10 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – 14-47-42, ALL TH PT OF UN-PLATTED AREA OF SE 1/4 LYG N &amp;</dd></div>
+<div><dt>Zoning</dt><dd>R-B-1 - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-14-00-000-5100</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424714000005100" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-14-00-000-5100 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-03-16-025-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>3001 W Yamato Rd</h3>
+<p class="tile-acres">1.10 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – FIRE PLAZA TR Y-1 K/A FIRE DEPT TR</dd></div>
+<div><dt>Zoning</dt><dd>R-E-1 - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-03-16-025-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424703160250010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-03-16-025-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-05-07-008-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>351 W Yamato Rd</h3>
+<p class="tile-acres">1.09 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA TEECA SEC NO 1</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-05-07-008-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434705070080000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-05-07-008-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-20-40-001-0050">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>200 Plaza Real</h3>
+<p class="tile-acres">1.06 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Commercial – MIZNER PARK N 240 FT OF S 260 FT OF W 192</dd></div>
+<div><dt>Lessee</dt><dd>Crocker Mizner Park</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>1500 - SHOPPING CENTER REGIONAL</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-36-01-084-0020">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Juana Rd</h3>
+<p class="tile-acres">1.06 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – PALM BEACH FARMS CO PL 10 OF NORTH DEERFIELD</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-01-084-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736010840020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-01-084-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-02-00-000-1050">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1901 Clint Moore Rd</h3>
+<p class="tile-acres">1.05 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 2-47-42, SLY 264.98 FT OF N 475.01 FT OF WLY 178 FT OF E</dd></div>
+<div><dt>Zoning</dt><dd>B-2 - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-02-00-000-1050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424702000001050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-02-00-000-1050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-27-001-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>72 N Federal Hwy</h3>
+<p class="tile-acres">1.00 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATONE LAND COS DEV</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-27-001-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720270010010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-27-001-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-07-02-034-0280">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 5th Ave</h3>
+<p class="tile-acres">1.00 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON HILLS SEC 3 PARCEL U</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-034-0280</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020340280" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-034-0280 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-17-28-014-0011">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1301 NW 2nd Ave</h3>
+<p class="tile-acres">0.97 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 2</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-17-28-014-0011</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434717280140011" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-17-28-014-0011 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-00-000-7010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>State Road 808</h3>
+<p class="tile-acres">0.95 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 24-47-42, S 678.92 FT OF TR LYG W OF SAL RY &amp; E OF SEC</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-7010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000007010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-7010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-42-47-24-00-000-3020">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Meadows Rd</h3>
+<p class="tile-acres">0.94 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 24-47-42 W 311 FT OF E 843.29 FT OF S 140 FT OF NW 1/4 LYG E</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-3020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000003020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-3020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-005-0340">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 2nd Ave</h3>
+<p class="tile-acres">0.92 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1 LTS 34 &amp; 35 (LESS RD R/W)</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-005-0340</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310050340" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-005-0340 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-03-16-025-0030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near W Yamato Rd</h3>
+<p class="tile-acres">0.86 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – FIRE PLAZA TR Y-3 K/A CIVIC TR</dd></div>
+<div><dt>Zoning</dt><dd>R-E-1 - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-03-16-025-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424703160250030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-03-16-025-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-31-00-000-7020">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>N Dixie Hwy</h3>
+<p class="tile-acres">0.83 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 31-47-43, TH PT OF W 1/2 OF NE 1/4 OF SW 1/4 LYG SELY</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-00-000-7020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731000007020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-00-000-7020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-30-07-002-0090">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>SW 2nd Ave</h3>
+<p class="tile-acres">0.83 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – BOCA RATON MANORS</dd></div>
+<div><dt>Zoning</dt><dd>R-3 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-07-002-0090</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730070020090" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-07-002-0090 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-12-002-0021">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>8000 N Dixie Hwy</h3>
+<p class="tile-acres">0.82 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUB-32-46-43</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-12-002-0021</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632120020021" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-12-002-0021 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-29-003-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1221 N Ocean Blvd</h3>
+<p class="tile-acres">0.82 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – SUN &amp; SURF CLUB COMMUNITY PARCEL B-3 /LESS E 300 FT/</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-29-003-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720290030010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-29-003-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-43-47-19-31-005-0290">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>498 Crawford Blvd</h3>
+<p class="tile-acres">0.81 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – BOCA RATON HILLS SEC 1</dd></div>
+<div><dt>Lessee</dt><dd>Childrens Museum Inc</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-005-0290</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310050290" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-005-0290 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-19-00-000-7140">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>NW 7th St</h3>
+<p class="tile-acres">0.79 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 19-47-43, W 1/2 OF NE 1/4 OF NE 1/4 OF SW 1/4 LYG S OF</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-00-000-7140</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719000007140" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-00-000-7140 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-14-001-0180">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Santa Fe Trl</h3>
+<p class="tile-acres">0.79 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY SEC 2, REPLAT OF A PORTION</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-14-001-0180</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632140010180" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-14-001-0180 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-14-001-0160">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Santa Fe Trl</h3>
+<p class="tile-acres">0.78 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY SEC 2, REPLAT OF A PORTION</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-14-001-0160</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632140010160" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-14-001-0160 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-14-001-0170">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Santa Fe Trl</h3>
+<p class="tile-acres">0.78 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY SEC 2, REPLAT OF A PORTION</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-14-001-0170</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632140010170" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-14-001-0170 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-14-001-0150">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Santa Fe Trl</h3>
+<p class="tile-acres">0.78 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HIDDEN VALLEY SEC 2, REPLAT OF A PORTION</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-14-001-0150</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632140010150" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-14-001-0150 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-003-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>350 NW 4th St</h3>
+<p class="tile-acres">0.75 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1</dd></div>
+<div><dt>Zoning</dt><dd>LB - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-003-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310030010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-003-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-07-00-000-5160">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>470 NW 35th St</h3>
+<p class="tile-acres">0.73 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 07-47-43, PT OF SE 1/4 K/A TOWN OF BOCA RATON PARS 1 &amp; 5 IN</dd></div>
+<div><dt>Zoning</dt><dd>R-3-D - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-00-000-5160</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707000005160" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-00-000-5160 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-24-00-000-7050">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Palmetto Park Rd</h3>
+<p class="tile-acres">0.69 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – 24-47-42, ELY 624.65 FT OF WLY2078.92 FT OF NLY 89.28 FT OF</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-00-000-7050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724000007050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-00-000-7050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-03-00-000-1000">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Jog Rd</h3>
+<p class="tile-acres">0.67 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – 03-47-42, N 85 FT OF W 325 FT OF E 2291.56 FT OF NE 1/4</dd></div>
+<div><dt>Zoning</dt><dd>R-E-1 - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>9500 - RIVER/LAKES</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-03-00-000-1000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424703000001000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-03-00-000-1000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-47-20-40-001-0040">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>225 NE Mizner Blvd</h3>
+<p class="tile-acres">0.65 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Commercial – MIZNER PARK</dd></div>
+<div><dt>Lessee</dt><dd>Crocker Mizner Park</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>1800 - OFFICE BLDG- NON MEDICAL 4 STORIES &amp; UP</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-001-0040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400010040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-001-0040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="06-43-47-20-27-002-0060">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>71 N Federal Hwy</h3>
+<p class="tile-acres">0.61 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – BOCA RATONE LAND COS DEV</dd></div>
+<div><dt>Lessee</dt><dd>Boca Raton Historical Society</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-27-002-0060</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720270020060" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-27-002-0060 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-46-32-43-003-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Dixie Hwy</h3>
+<p class="tile-acres">0.59 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA PRESERVE TR C K/A PRESERVATION AREA</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-32-43-003-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434632430030000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-32-43-003-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-12-13-006-0020">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Military Trl</h3>
+<p class="tile-acres">0.48 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTESS DE HOERNLE PARK</dd></div>
+<div><dt>Zoning</dt><dd>LIRP - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-12-13-006-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424712130060020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-12-13-006-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="00-42-47-17-16-002-0000">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>8111 Golf Course Rd</h3>
+<p class="tile-acres">0.47 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON GOLF COURSE PUD</dd></div>
+<div><dt>Zoning</dt><dd>PUD - RESIDENTIAL PLANNED UNIT DEV</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-17-16-002-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424717160020000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-17-16-002-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-cemetery" data-id="06-43-47-30-00-000-3070">
+<p class="tile-category">Cemetery</p>
+<div class="tile-body">
+<h3>Palmetto Park Rd</h3>
+<p class="tile-acres">0.39 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Plots – 30-47-43, IRREG SHAPED PAR BEING ELY 105.58 FT OF NLY</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-00-000-3070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730000003070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-00-000-3070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-005-0360">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>271 NW 2nd Ave</h3>
+<p class="tile-acres">0.36 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1 LT 36 BLK 5</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-005-0360</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310050360" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-005-0360 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-03-16-025-0020">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near W Yamato Rd</h3>
+<p class="tile-acres">0.34 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – FIRE PLAZA TR Y-2 K/A WOODFIELD PLAZA DR</dd></div>
+<div><dt>Zoning</dt><dd>R-E-1 - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>9400 - R/W - BUFFER</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-03-16-025-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424703160250020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-03-16-025-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-27-001-0050">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>25 NE 2nd St</h3>
+<p class="tile-acres">0.30 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATONE LAND COS DEV</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-27-001-0050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720270010050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-27-001-0050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-28-000-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>190 NE 2nd St</h3>
+<p class="tile-acres">0.30 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – J R CAMPBELLS SUB</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-28-000-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720280000010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-28-000-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-commercial" data-id="06-43-46-31-20-001-0020">
+<p class="tile-category">Commercial &amp; industrial</p>
+<div class="tile-body">
+<h3>NW 6th Ave</h3>
+<p class="tile-acres">0.29 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Industrial – KRAFT FOODSERVICE INC DISTRIBUTION FACILITY</dd></div>
+<div><dt>Zoning</dt><dd>M-3/PID - INDUSTRIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-46-31-20-001-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434631200010020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-46-31-20-001-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-25-03-016-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>1 SW 12th Ave</h3>
+<p class="tile-acres">0.29 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON SQUARE UNIT NO 3 LT 1 BLK 16</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-25-03-016-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424725030160010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-25-03-016-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-28-01-000-1500">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Ocean Blvd</h3>
+<p class="tile-acres">0.28 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – BOCA RATONE POR LA MAR</dd></div>
+<div><dt>Zoning</dt><dd>R-1-C - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-28-01-000-1500</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434728010001500" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-28-01-000-1500 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-04-030-0170">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>N Dixie Hwy</h3>
+<p class="tile-acres">0.27 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – VILLA RICA</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-04-030-0170</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708040300170" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-04-030-0170 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-07-02-031-0091">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 2nd Ave</h3>
+<p class="tile-acres">0.24 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 3 W 150 OF LT 9 (LESS SLY 71.78</dd></div>
+<div><dt>Zoning</dt><dd>R-2 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-031-0091</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020310091" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-031-0091 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-14-03-003-0010">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Polo Cir</h3>
+<p class="tile-acres">0.22 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – UNIVERSITY PARK CNTRY CLUB EST1ST ADD</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-14-03-003-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424714030030010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-14-03-003-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-18-01-004-0050">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 23rd St</h3>
+<p class="tile-acres">0.21 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – CALDWELL HEIGHTS LT 5 BLK 4</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-18-01-004-0050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434718010040050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-18-01-004-0050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-19-14-013-0110">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>NW 7th Ave</h3>
+<p class="tile-acres">0.20 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – FLORESTA ADD TO BOCA RATON PARK (LESS PL OF CONFERENCE</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-14-013-0110</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719140130110" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-14-013-0110 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-30-26-000-0011">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Camino Gardens Blvd</h3>
+<p class="tile-acres">0.19 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – 30-47-43, SURVEY OF PT OF N 1/2 OF S 1/2</dd></div>
+<div><dt>Zoning</dt><dd>R-3-E - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-26-000-0011</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730260000011" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-26-000-0011 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-31-08-002-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>SW 8th Ave</h3>
+<p class="tile-acres">0.19 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – CARRIAGE HILL LT 1 BLK 2</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-31-08-002-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434731080020010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-31-08-002-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-31-003-0120">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>157 NW 3rd St</h3>
+<p class="tile-acres">0.19 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 1 LT 12 BLK 3</dd></div>
+<div><dt>Zoning</dt><dd>LB - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-31-003-0120</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719310030120" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-31-003-0120 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="06-42-47-24-02-009-0330">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>W Palmetto Park Rd</h3>
+<p class="tile-acres">0.17 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – COUNTRY CLUB VILLAGE SEC A REPLAT</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-02-009-0330</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724020090330" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-02-009-0330 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-20-12-001-0012">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>N Dixie Hwy</h3>
+<p class="tile-acres">0.17 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – LINCOLN COURT</dd></div>
+<div><dt>Zoning</dt><dd>R-4 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-12-001-0012</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720120010012" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-12-001-0012 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-00-000-7010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near NW 35th St</h3>
+<p class="tile-acres">0.16 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 08-47-43, TOWN OF BOCA RATON PAR 4 IN DB899P428 (LESS WLY</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-00-000-7010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708000007010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-00-000-7010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-14-00-000-5020">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>808 Butts Rd</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – 14-47-42, IRREG SHAPED PAR LYGN &amp; ADJ TO SR 808 &amp; E &amp; ADJ TO</dd></div>
+<div><dt>Zoning</dt><dd>R-B-1 - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-14-00-000-5020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424714000005020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-14-00-000-5020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-07-02-031-0081">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 2nd Ave</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 3 NLY 8.22 FT OF W 150 FT OF LT</dd></div>
+<div><dt>Zoning</dt><dd>R-2 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-031-0081</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020310081" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-031-0081 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-02-552-0220">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near SW 18th St</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HILLSBORO PK ADD N DEERFIELD LT MARKED RESERVED W OF RY</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-02-552-0220</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736025520220" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-02-552-0220 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-02-553-0180">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near Marina Cir</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HILLSBORO PK ADD N DEERFIELD LT MARKED RESERVED W OF RY</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-02-553-0180</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736025530180" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-02-553-0180 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-02-565-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near Heatherhill Ln</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HILLSBORO PK ADD N DEERFIELD LT MARKED RESERVED W OF RY</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-02-565-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736025650010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-02-565-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-36-02-566-0030">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near Heatherhill Ln</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – HILLSBORO PK ADD N DEERFIELD LT MARKED RESERVED W OF RY</dd></div>
+<div><dt>Zoning</dt><dd>R-1-A - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-36-02-566-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424736025660030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-36-02-566-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="06-42-47-11-00-000-1060">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>2050 W Yamato Rd</h3>
+<p class="tile-acres">0.15 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – 11-47-42, W 80.02 FT OF N 81.95 FT OF NW 1/4 OF NE 1/4</dd></div>
+<div><dt>Zoning</dt><dd>PL - MISC - PL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-11-00-000-1060</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424711000001060" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-11-00-000-1060 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-30-09-008-0091">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>W Camino Real</h3>
+<p class="tile-acres">0.14 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – ROYAL OAK HILLS 1ST SEC</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>0000 - VACANT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-09-008-0091</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730090080091" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-09-008-0091 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-19-00-000-1010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near NW 2nd Ave</h3>
+<p class="tile-acres">0.13 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 19-47-43, TOWN OF BOCA RATON PAR 8 IN DB899P428 &amp; TOWN OF</dd></div>
+<div><dt>Zoning</dt><dd>B-1 - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-19-00-000-1010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434719000001010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-19-00-000-1010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="06-42-47-24-05-004-0250">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>NW 11th Ave</h3>
+<p class="tile-acres">0.13 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – LAKE FLORESTA PARK 2ND SEC TR A</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-05-004-0250</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724050040250" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-05-004-0250 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-15-006-0056">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>N Federal Hwy</h3>
+<p class="tile-acres">0.12 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – T M RICKARDS SUB</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-15-006-0056</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720150060056" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-15-006-0056 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-30-09-011-0281">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>W Camino Real</h3>
+<p class="tile-acres">0.12 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – ROYAL OAK HILLS 1ST SEC LT 28 (LESS N 35 FT &amp; PARCEL</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-30-09-011-0281</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434730090110281" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-30-09-011-0281 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-07-02-031-0064">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 2nd Ave</h3>
+<p class="tile-acres">0.12 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON HILLS SEC 3</dd></div>
+<div><dt>Zoning</dt><dd>R-2 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>9400 - R/W - BUFFER</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-031-0064</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020310064" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-031-0064 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-40-002-0020">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near N Federal Hwy</h3>
+<p class="tile-acres">0.11 acres</p>
+<ul class="badges"><li class="badge badge-cra">CRA-owned</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – MIZNER PARK</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>Boca Raton CRA</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-40-002-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720400020020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-40-002-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-02-010-0290">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 12th Ave</h3>
+<p class="tile-acres">0.11 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTRY CLUB VILLAGE SEC A REPL</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-02-010-0290</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724020100290" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-02-010-0290 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="00-42-47-17-16-003-0000">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near Golf Course Rd</h3>
+<p class="tile-acres">0.10 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON GOLF COURSE PUD</dd></div>
+<div><dt>Zoning</dt><dd>PUD - RESIDENTIAL PLANNED UNIT DEV</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-17-16-003-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424717160030000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-17-16-003-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-06-01-007-0111">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 53rd St</h3>
+<p class="tile-acres">0.0975 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA VISTA SUB LT 11 LYG E OF I-95 BLK 7</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-01-007-0111</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706010070111" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-01-007-0111 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-07-02-031-0071">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 2nd Ave</h3>
+<p class="tile-acres">0.0952 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 3</dd></div>
+<div><dt>Zoning</dt><dd>R-2 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-031-0071</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020310071" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-031-0071 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-06-01-007-0141">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 54th St</h3>
+<p class="tile-acres">0.0915 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA VISTA SUB LT 14 LYG E OF I-95 BLK 7</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-01-007-0141</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706010070141" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-01-007-0141 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-00-000-1070">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE Spanish Trl</h3>
+<p class="tile-acres">0.0863 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 20-47-43, A PAR MARKED NOT INCLUDED ON PL OF BOCA RATON</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-00-000-1070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720000001070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-00-000-1070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-00-000-1080">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE Spanish Trl</h3>
+<p class="tile-acres">0.0863 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – 20-47-43, A PAR MARKED NOT INCLUDED ON PL OF BOCA RATON</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-00-000-1080</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720000001080" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-00-000-1080 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0010">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0020">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0020</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000020" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0020 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0030">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0030</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000030" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0030 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0040">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0040</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000040" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0040 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0050">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0060">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0060</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000060" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0060 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0070">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0070</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000070" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0070 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-leased" data-id="00-42-47-20-21-000-0080">
+<p class="tile-category">Leased &amp; care facilities</p>
+<div class="tile-body">
+<h3>Near Boca Rio Rd</h3>
+<p class="tile-acres">0.0818 acres</p>
+<ul class="badges"><li class="badge badge-leased">Leased property</li></ul>
+<dl>
+<div><dt>Description</dt><dd>Leasehold interest – TRI-COUNTY HUMANE SOCIETY</dd></div>
+<div><dt>Lessee</dt><dd>Tri County Humane Society Inc</dd></div>
+<div><dt>Zoning</dt><dd>IPF - INSTITUTE &amp; PUBLIC FACILITIES</dd></div>
+<div><dt>Use code</dt><dd>9000 - LEASEHOLD INT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-20-21-000-0080</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424720210000080" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-20-21-000-0080 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-06-01-010-0111">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 54th St</h3>
+<p class="tile-acres">0.0767 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA VISTA SUB LT 11 LYG E OF I-95 BLK 10</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-01-010-0111</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706010100111" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-01-010-0111 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-06-01-010-0141">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>NW 55th St</h3>
+<p class="tile-acres">0.0671 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA VISTA SUB LOT 14 LYG E OF I-95 R/W BLK</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-06-01-010-0141</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434706010100141" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-06-01-010-0141 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-04-058-0121">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE 5th Dr</h3>
+<p class="tile-acres">0.0606 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – VILLA RICA E 12 FT OF LTS 12 &amp; 42 BLK 58</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-04-058-0121</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708040580121" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-04-058-0121 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-04-060-0121">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE 33rd St</h3>
+<p class="tile-acres">0.0606 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – VILLA RICA E 12 FT OF LTS 12 &amp; 42 BLK 60</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-04-060-0121</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708040600121" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-04-060-0121 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-04-061-0121">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE 5th Dr</h3>
+<p class="tile-acres">0.0606 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – VILLA RICA E 12 FT OF LTS 12 &amp; 42 BLK 61</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-04-061-0121</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708040610121" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-04-061-0121 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-07-02-031-0123">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near NW 2nd Ave</h3>
+<p class="tile-acres">0.0573 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON HILLS SEC 3</dd></div>
+<div><dt>Zoning</dt><dd>R-2 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>9400 - R/W - BUFFER</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-031-0123</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020310123" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-031-0123 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="06-43-47-07-02-030-0262">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>NW 45th St</h3>
+<p class="tile-acres">0.0458 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – BOCA RATON HILLS SEC 3 N 50 FT OF W 40 FT OF LT 26</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-030-0262</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020300262" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-030-0262 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-07-02-031-0082">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 2nd Ave</h3>
+<p class="tile-acres">0.0429 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON HILLS SEC 3</dd></div>
+<div><dt>Zoning</dt><dd>R-2 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-07-02-031-0082</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434707020310082" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-07-02-031-0082 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-42-47-25-21-020-0090">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>SW 10th Ave</h3>
+<p class="tile-acres">0.0344 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON SQUARE NO 12 LT 9-A BLK 20</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-25-21-020-0090</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424725210200090" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-25-21-020-0090 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="00-42-47-15-22-012-0000">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>6695 Willow Wood Dr</h3>
+<p class="tile-acres">0.033 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – WATERS EDGE AT BOCA WEST PL 2 LIFT STATION</dd></div>
+<div><dt>Zoning</dt><dd>AR - AGRICULTURAL RESIDENTIAL</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-15-22-012-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424715220120000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-15-22-012-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-04-051-0421">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE 5th Dr</h3>
+<p class="tile-acres">0.0303 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – VILLA RICA E 12 FT OF LT 42 BLK 51</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-04-051-0421</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708040510421" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-04-051-0421 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-08-04-059-0421">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE 35th St</h3>
+<p class="tile-acres">0.0303 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – VILLA RICA E 12 FT OF LT 42 BLK 59</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-08-04-059-0421</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434708040590421" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-08-04-059-0421 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-29-06-010-0182">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Dixie Hwy</h3>
+<p class="tile-acres">0.0299 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – SE COAST LAND CO SUB PL 1 W 30 FT OF LT 18 BLK 10</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-29-06-010-0182</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434729060100182" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-29-06-010-0182 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="06-43-47-29-06-010-0162">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Dixie Hwy</h3>
+<p class="tile-acres">0.0295 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – SE COAST LAND CO SUB PL 1 W 30 FT OF LT 16 BLK 10</dd></div>
+<div><dt>Zoning</dt><dd>DDRI - DOWNTOWN DDRI</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-29-06-010-0162</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434729060100162" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-29-06-010-0162 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="06-42-47-14-06-001-0013">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>Executive Center Dr</h3>
+<p class="tile-acres">0.0275 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – ARVIDA EXECUTIVE CENTER PL 1 N 40 FT OF W 30 FT OF ELY</dd></div>
+<div><dt>Zoning</dt><dd>R-B-1 - BUSINESS</dd></div>
+<div><dt>Use code</dt><dd>9100 - UTILITY</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-14-06-001-0013</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424714060010013" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-14-06-001-0013 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-23-35-002-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>Near NW 18th Ave</h3>
+<p class="tile-acres">0.0239 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – FAIRFIELD GARDENS</dd></div>
+<div><dt>Zoning</dt><dd>R3-PUD - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-23-35-002-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424723350020000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-23-35-002-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="00-42-46-36-06-000-0050">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near Birchwood Dr</h3>
+<p class="tile-acres">0.0238 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – PHEASANT WALK SEC 6 TRACT E</dd></div>
+<div><dt>Zoning</dt><dd>RS - SINGLE FAMILY RESIDENTIAL</dd></div>
+<div><dt>Use code</dt><dd>0900 - RESIDENTIAL COMMON AREA/ELEMENT</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-46-36-06-000-0050</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424636060000050" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-46-36-06-000-0050 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-23-04-013-0010">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>E Conference Dr</h3>
+<p class="tile-acres">0.0232 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – PARADISE PALMS UNIT 4 PT OF PARCEL A LYG BET N &amp; S</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-23-04-013-0010</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424723040130010" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-23-04-013-0010 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-utility" data-id="06-42-47-10-01-001-0000">
+<p class="tile-category">Utility</p>
+<div class="tile-body">
+<h3>Near NW 32nd St</h3>
+<p class="tile-acres">0.0165 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Utility – BOCA MADEIRA UNIT 1 PARCEL A (A/K/A PUMPING STA</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-10-01-001-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424710010010000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-10-01-001-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-24-02-003-0112">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 12th Ave</h3>
+<p class="tile-acres">0.0113 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – COUNTRY CLUB VILLAGE SEC A REPL</dd></div>
+<div><dt>Zoning</dt><dd>R-1-D - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-24-02-003-0112</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424724020030112" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-24-02-003-0112 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-43-47-20-30-003-0420">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NE 5th Ave</h3>
+<p class="tile-acres">0.0109 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – GOLDEN HARBOUR SEC 1, TR A</dd></div>
+<div><dt>Zoning</dt><dd>R-1-B - RESIDENTIAL (LOW)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-20-30-003-0420</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434720300030420" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-20-30-003-0420 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-general" data-id="06-42-47-13-03-003-0000">
+<p class="tile-category">General city-owned</p>
+<div class="tile-body">
+<h3>NW 15th Ave</h3>
+<p class="tile-acres">0.0098 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Municipally owned – BOCA RATON COMMUNITY HIGH SCHOOL PL</dd></div>
+<div><dt>Zoning</dt><dd>R-3-B - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-42-47-13-03-003-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06424713030030000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-42-47-13-03-003-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-parks" data-id="06-43-47-17-00-000-1045">
+<p class="tile-category">Parks &amp; preservation</p>
+<div class="tile-body">
+<h3>Federal Hwy</h3>
+<p class="tile-acres">0.0092 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Park – 17-47-43, E 10 FT OF W 415 FT (LESS N 194.44 FT) OF TH PT OF</dd></div>
+<div><dt>Zoning</dt><dd>R-3 - RESIDENTIAL (MEDIUM)</dd></div>
+<div><dt>Use code</dt><dd>8200 - FOREST/PK/REC</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Parcel no.</dt><dd>06-43-47-17-00-000-1045</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=06434717000001045" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 06-43-47-17-00-000-1045 (opens in a new tab)</span></a>
+</div>
+</li>
+<li class="tile cat-row" data-id="00-42-47-17-16-015-0000">
+<p class="tile-category">Right-of-way</p>
+<div class="tile-body">
+<h3>Near Golf Course Rd</h3>
+<p class="tile-acres">0.0071 acres</p>
+<dl>
+<div><dt>Description</dt><dd>Right-of-way – BOCA RATON GOLF COURSE PUD</dd></div>
+<div><dt>Zoning</dt><dd>PUD - RESIDENTIAL PLANNED UNIT DEV</dd></div>
+<div><dt>Use code</dt><dd>8900 - MUNICIPAL</dd></div>
+<div><dt>Owner</dt><dd>City of Boca Raton</dd></div>
+<div><dt>Location</dt><dd>Unincorporated Palm Beach County</dd></div>
+<div><dt>Parcel no.</dt><dd>00-42-47-17-16-015-0000</dd></div>
+</dl>
+<a class="tile-link" href="https://pbcpao.gov/Property/Details?parcelId=00424717160150000" target="_blank" rel="noopener noreferrer">View Property Appraiser record<span class="visually-hidden"> for parcel 00-42-47-17-16-015-0000 (opens in a new tab)</span></a>
+</div>
+</li>
+</ul>
+</section>
+</main>
+<footer class="page-footer">
+<div class="wrap">
+<p>Data dated July 24, 2026. Independent and unofficial.</p>
+<p>Descriptions combine the property’s description with the first line of its legal description, so some stop mid-phrase. “Near” means the parcel has no street address of its own.</p>
+</div>
+</footer>
+</body>
+</html>

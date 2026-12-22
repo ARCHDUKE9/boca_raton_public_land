@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Public Land in Boca Raton: Parcel Browser</title>
+<meta name="description" content="Browse {{COUNT}} parcels owned by the City of Boca Raton or the Boca Raton CRA. Independent and unofficial. Data dated {{DATA_DATE}}.">
+<style>
+{{STYLES}}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#parcels">Skip to parcels</a>
+<header class="page-header">
+<div class="wrap">
+<h1>Public Land in Boca Raton</h1>
+<p class="intro">Browse {{COUNT}} parcels owned by the City of Boca Raton or by the Boca Raton CRA (Community Redevelopment Agency). Each tile links to the parcel’s record at the Palm Beach County Property Appraiser.</p>
+</div>
+</header>
+<main class="wrap">
+<aside class="disclaimer" aria-label="Disclaimer">
+<p><strong>Data dated {{DATA_DATE}}.</strong> Ownership, leases and zoning may have changed since then. This is an independent, unofficial reference, not a government publication, a legal record or an offer to sell or lease property. Check the Property Appraiser’s record before relying on any detail.</p>
+</aside>
+<section aria-labelledby="key-heading">
+<h2 id="key-heading">Color key</h2>
+<ul class="key">
+{{KEY}}
+</ul>
+</section>
+<section aria-labelledby="parcels">
+<h2 id="parcels" tabindex="-1">Parcels</h2>
+<p class="summary">Showing <strong>{{COUNT}}</strong> parcels, <strong>{{TOTAL_ACRES}}</strong> acres in total. Largest first.</p>
+<ul class="tiles">
+{{TILES}}
+</ul>
+</section>
+</main>
+<footer class="page-footer">
+<div class="wrap">
+<p>Data dated {{DATA_DATE}}. Independent and unofficial.</p>
+<p>Descriptions combine the property’s description with the first line of its legal description, so some stop mid-phrase. “Near” means the parcel has no street address of its own.</p>
+</div>
+</footer>
+</body>
+</html>

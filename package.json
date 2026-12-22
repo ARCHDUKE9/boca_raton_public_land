@@ -1,0 +1,12 @@
+{
+  "name": "boca-raton-public-land",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test tests/data.test.mjs tests/build.test.mjs && python3 tests/crosscheck.py",
+    "test:e2e": "node --test tests/page.e2e.mjs"
+  },
+  "devDependencies": { "playwright": "1.63.0" }
+}
