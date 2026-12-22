@@ -34,7 +34,8 @@ for (const javaScriptEnabled of [true, false]) {
   });
 }
 
-for (const width of [360, 768, 1280]) {
+// 320 and 640 stand in for 400% and 200% zoom on a 1280px screen.
+for (const width of [320, 360, 640, 768, 1280]) {
   test(`no sideways scrolling at ${width}px`, async () => {
     const page = await browser.newPage({ viewport: { width, height: 800 } });
     await page.goto(url);
@@ -136,5 +137,56 @@ test('on a phone, filters start closed, open, and lead back to the tiles', async
     return top >= 0 && top < window.innerHeight;
   });
   assert.equal((await visibleIds(page)).length, 4);
+  await page.close();
+});
+
+for (const [width, height] of [[1280, 900], [640, 450], [360, 740], [320, 256]]) {
+  test(`keyboard focus is never hidden at ${width}x${height}`, async () => {
+    const page = await browser.newPage({ viewport: { width, height } });
+    await page.goto(url);
+    if (!(await box(page, 'category=golf').isVisible())) await page.locator('summary').click();
+    await box(page, 'category=golf').check();
+    await page.evaluate(() => { window.scrollTo(0, 0); document.activeElement.blur(); });
+    let checked = 0;
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let i = 0; i < 45; i++) {
+        await page.keyboard.press(key);
+        const problem = await page.evaluate(() => {
+          const el = document.activeElement;
+          if (el === document.body) return null;
+          const box = el.getBoundingClientRect();
+          const bar = document.querySelector('.results-bar');
+          const cover = bar.getBoundingClientRect();
+          const covered = !bar.contains(el) && box.top < cover.bottom - 1 && box.bottom > cover.top;
+          const offscreen = box.bottom < 0 || box.top > window.innerHeight;
+          return covered || offscreen ? el.outerHTML.slice(0, 120) : 'ok';
+        });
+        if (problem) { assert.equal(problem, 'ok', key); checked++; }
+      }
+    }
+    assert.ok(checked > 60);
+    await page.close();
+  });
+}
+
+test('removing a chip keeps keyboard focus on the page', async () => {
+  const page = await open();
+  await box(page, 'category=golf').check();
+  await box(page, 'owner=city').check();
+  await page.locator('.chip').first().focus();
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Owner: City of Boca Raton');
+  await page.keyboard.press('Enter');
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'parcels');
+  await page.close();
+});
+
+test('printing shows only the filtered tiles, the choices and the disclaimer', async () => {
+  const page = await open();
+  await box(page, 'category=golf').check();
+  await page.emulateMedia({ media: 'print' });
+  assert.equal((await visibleIds(page)).length, 4);
+  for (const hidden of ['#filters', '#clear', '#sort']) assert.equal(await page.locator(hidden).isVisible(), false);
+  for (const shown of ['.disclaimer', '#count', '.chip']) assert.ok(await page.locator(shown).isVisible());
   await page.close();
 });

@@ -15,7 +15,6 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding-top: 5rem; }
 body {
   margin: 0;
   background: var(--page);
@@ -50,7 +49,7 @@ h2 { font-size: 1.25rem; line-height: 1.3; }
 .no-filters { margin-bottom: 1.25rem; }
 
 .results-bar {
-  position: sticky; top: 0; z-index: 1; margin: 0 -1rem; padding: .5rem 1rem;
+  margin: 0 -1rem; padding: .5rem 1rem;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem;
   background: var(--page); border-bottom: 1px solid var(--line);
 }
@@ -130,6 +129,36 @@ legend { float: left; width: 100%; padding: 0 0 .25rem; font-weight: 600; }
 .page-footer { margin-top: 2.5rem; padding: 1.5rem 0; background: #fff; border-top: 1px solid var(--line); color: var(--muted); font-size: .9375rem; }
 .page-footer p { max-width: 60rem; }
 .page-footer p + p { margin-top: .5rem; }
+
+/* Keep the count in view, except on short or heavily zoomed screens where it would cover the content. */
+@media screen and (min-height: 32rem) {
+  html { scroll-padding-top: 7rem; }
+  .results-bar { position: sticky; top: 0; z-index: 1; }
+}
+
+/* Windows high-contrast mode: keep category colors, which are always labeled too. */
+@media (forced-colors: active) {
+  .tile-category, .swatch { forced-color-adjust: none; }
+}
+
+/* Prints the visible parcels, what they were filtered by, and the disclaimer. */
+@media print {
+  html { font-size: 11px; }
+  body { background: #fff; }
+  .skip-link, .filters, .bar-actions, .sort { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  .page-header { padding: 0 0 1rem; }
+  .results-bar { margin: 0; padding: .5rem 0; }
+  .layout { display: block; padding-top: 1rem; }
+  .chips { align-items: center; gap: .25rem 1rem; }
+  .chips:not(:empty)::before { content: "Filtered by:"; font-weight: 600; }
+  .chip { min-height: 0; padding: 0; border: 0; color: inherit; }
+  .chip::after { content: none; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+  .tile { break-inside: avoid; }
+  .tile-category, .swatch, .disclaimer, .badge { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .tile-link { display: none; }
+}
 </style>
 </head>
 <body>

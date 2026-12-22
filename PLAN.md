@@ -1,6 +1,6 @@
 # Boca Raton Public Land: build plan
 
-**Status: approved with changes on December 22, 2026. Slices 1 to 4 are built; slice 4 is awaiting review.**
+**Status: approved with changes on December 22, 2026. Slices 1 to 5 are built. Slice 6 (publish and share) is next.**
 
 ## 1. What you will get
 

@@ -80,7 +80,8 @@ Expected totals for the current CSV: 210 parcels, 1,137.91 acres, 200 City and 1
 - The build escapes every data value. In the browser use `textContent`, never `innerHTML`.
 - External links use `target="_blank" rel="noopener noreferrer"`.
 - Meet WCAG 2.1 AA: 4.5:1 text contrast, visible focus, full keyboard use, native controls, results count announced through `aria-live`. Color always comes with a text label.
-- Phone first. No sideways scrolling at 360 px.
+- Phone first. No sideways scrolling at 320 px (400% zoom).
+- The results bar must never cover the focused control. Printing shows only the visible tiles, the active filters and the disclaimer.
 - Use plain language, and explain abbreviations such as CRA.
 
 ## Workflow
